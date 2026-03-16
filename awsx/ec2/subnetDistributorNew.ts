@@ -304,6 +304,20 @@ export function validateAndNormalizeSubnetInputs(
       return { normalizedSpecs: explicitSpecs, isExplicitLayout: true };
     }
   } else {
+    const duplicateUnnamedTypes = new Set(
+      subnetArgs
+        .filter((spec) => spec.name === undefined)
+        .map((spec) => spec.type.toLowerCase())
+        .filter((type, index, types) => types.indexOf(type) !== index),
+    );
+    if (duplicateUnnamedTypes.size > 0) {
+      issues.push(
+        `When defining more than one subnet spec of the same type (${[...duplicateUnnamedTypes]
+          .map((type) => `\`${type}\``)
+          .join(", ")}), set a unique \`name\` on each spec.`,
+      );
+    }
+
     const normalizedSpecs = subnetArgs.map((spec) => {
       // Ensure size and cidrMask are in agreement.
       const cidrMask =

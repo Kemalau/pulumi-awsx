@@ -555,6 +555,18 @@ describe("validating and normalizing inputs", () => {
     );
     expect(result!.normalizedSpecs).toEqual([{ type: "Public", size: 256, cidrMask: 24 }]);
   });
+  it("requires unique names for duplicate subnet types in non-explicit layouts", () => {
+    expect(() =>
+      validateAndNormalizeSubnetInputs(
+        [
+          { type: "Private" },
+          { type: "Private" },
+          { type: "Public" },
+        ],
+        1,
+      ),
+    ).toThrowError(/same type \(`private`\), set a unique `name` on each spec\./);
+  });
   describe("explicit layouts", () => {
     it("detects block count mismatching AZ count", () => {
       expect(() =>

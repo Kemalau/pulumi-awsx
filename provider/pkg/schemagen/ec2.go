@@ -149,7 +149,8 @@ func vpcResource(awsSpec schema.PackageSpec) schema.ResourceSpec {
 				"and a (larger) private subnet based on the size of the CIDR "+
 				"block for the VPC. Private subnets are allocated CIDR block "+
 				"ranges first, followed by Public subnets, and Isolated subnets "+
-				"are allocated last.", availabilityZoneNames),
+				"are allocated last. If you define more than one subnet spec of "+
+				"the same type, give each spec a unique name.", availabilityZoneNames),
 			TypeSpec: plainArrayOfPlainComplexType("SubnetSpec"),
 		},
 		"vpcEndpointSpecs": {
@@ -333,7 +334,7 @@ func subnetSpecType() schema.ComplexTypeSpec {
 					},
 				},
 				"name": {
-					Description: "The subnet's name. Will be templated upon creation.",
+					Description: "The subnet's name. Will be templated upon creation. Required when multiple subnet specs share the same type.",
 					TypeSpec:    plainString(),
 				},
 				"cidrMask": {
@@ -391,7 +392,7 @@ func resolvedSubnetSpecType() schema.ComplexTypeSpec {
 					TypeSpec:    schema.TypeSpec{Ref: localRef("ec2", "SubnetType")},
 				},
 				"name": {
-					Description: "The subnet's name. Will be templated upon creation.",
+					Description: "The subnet's name. Will be templated upon creation. Required when multiple subnet specs share the same type.",
 					TypeSpec:    schema.TypeSpec{Type: "string"},
 				},
 				"cidrMask": {
